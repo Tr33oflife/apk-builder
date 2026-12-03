@@ -302,6 +302,16 @@
       <div id="folder-landings"><p class="hint">…</p></div>
     </div>
     <div class="card">
+      <h2>GitHub account watch</h2>
+      <p class="hint">Watch the whole account, not just single repos: while this is on, the app lists your GitHub repositories every few minutes and checks the new or changed ones for an <code>apk_builder.yaml</code> manifest at the root of their default branch. A repo carrying one is offered here and in the Home inbox — watch it, build it now, or ignore it for good. Repos without a manifest are never offered, and the same trust note applies: a watched repo is a signing oracle.</p>
+      <div class="row">
+        <label><input type="checkbox" id="aw-enabled"> Watch my whole GitHub account</label>
+        <label><input type="checkbox" id="aw-auto"> Watch new projects automatically</label>
+      </div>
+      <p class="hint" id="aw-status"></p>
+      <div id="aw-list"></div>
+    </div>
+    <div class="card">
       <h2>New watched project</h2>
       <p class="hint">Start watching a GitHub repo and building it with one form: this creates the project profile and the watch together — no need to build the profile first. The first poll only records the current head as a baseline; pushes after that are build requests. The keystore, publish target and delivery folder live on the profile — open it after and fill them in.</p>
       <form id="wz-form">

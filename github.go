@@ -22,6 +22,10 @@ type repoSummary struct {
 	Private       bool   `json:"private"`
 	DefaultBranch string `json:"defaultBranch"`
 	CloneURL      string `json:"cloneUrl"`
+	// PushedAt (v1.1.0) feeds the account watch's change
+	// detection: a repo is re-probed for a manifest only
+	// when this moves.
+	PushedAt string `json:"pushedAt,omitempty"`
 }
 
 // listGitHubRepos returns the owner's repositories (owner affiliation,
@@ -48,6 +52,7 @@ func listGitHubRepos(ctx context.Context, token string) ([]repoSummary, error) {
 			Private       bool   `json:"private"`
 			DefaultBranch string `json:"default_branch"`
 			CloneURL      string `json:"clone_url"`
+			PushedAt      string `json:"pushed_at"`
 		}
 		if err := json.Unmarshal(body, &raw); err != nil {
 			return nil, fmt.Errorf("reading GitHub's repository list: %w", err)

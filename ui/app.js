@@ -2422,14 +2422,83 @@ async function loadInbox() {
     if (parked > 0) {
       items.push(`<div class="inbox-item"><span><strong>${parked} build${parked === 1 ? "" : "s"}</strong> parked, waiting for a signing password.</span><span class="button-row"><button type="button" id="inbox-watches">Open Watches</button></span></div>`);
     }
-    if (!items.length) { card.hidden = true; return; }
+    try {
+      const disc = await api("/api/discoveries");
+      for (const d of (disc.discoveries || []).filter((x) => x.state === "pending")) {
+        items.push(discoveryRow(d));
+      }
+    } catch { /* discoveries are an extra, never an inbox blocker */ }
+    if (!items.length) { card.hidden = true; list.innerHTML = ""; return; }
     card.hidden = false;
     list.innerHTML = items.join("");
     wireRecordActions(list);
+    wireDiscoveryActions(list);
     const w = list.querySelector("#inbox-watches");
     if (w) w.addEventListener("click", () => goNav("watches"));
   } catch { card.hidden = true; }
 }
+
+// ---------- Account watch discoveries (v1.1.0) ----------
+let discoveryState = null;
+
+function discoveryRow(d) {
+  const prof = d.profile ? ` — its manifest names profile “${esc(d.profile)}”` : "";
+  return `<div class="inbox-item"><span><strong>${esc(d.repo)}</strong> carries an APK Builder manifest${prof}.</span><span class="button-row"><button type="button" data-disc="watch" data-repo="${esc(d.repo)}" class="primary">Watch it</button><button type="button" data-disc="build" data-repo="${esc(d.repo)}">Build now</button><button type="button" data-disc="ignore" data-repo="${esc(d.repo)}">Ignore</button></span></div>`;
+}
+
+function wireDiscoveryActions(container) {
+  for (const btn of container.querySelectorAll("[data-disc]")) {
+    btn.addEventListener("click", async () => {
+      const repo = btn.getAttribute("data-repo"), action = btn.getAttribute("data-disc");
+      btn.disabled = true;
+      try {
+        discoveryState = await apiPost("/api/discoveries/act", { repo, action });
+      } catch { /* the lists re-render from the server either way */ }
+      renderDiscoveries();
+      loadInbox();
+      if (action !== "ignore") loadWatches();
+    });
+  }
+}
+
+async function loadDiscoveries() {
+  try { discoveryState = await api("/api/discoveries"); } catch { return; }
+  renderDiscoveries();
+}
+
+function renderDiscoveries() {
+  const list = $("aw-list"), status = $("aw-status");
+  if (!list || !status || !discoveryState) return;
+  $("aw-enabled").checked = !!discoveryState.enabled;
+  $("aw-auto").checked = !!discoveryState.auto;
+  $("aw-auto").disabled = !discoveryState.enabled;
+  const pending = discoveryState.discoveries.filter((d) => d.state === "pending");
+  const watched = discoveryState.discoveries.filter((d) => d.state === "watched");
+  if (!discoveryState.enabled) {
+    status.textContent = "Off — turn it on and the app checks your account every few minutes.";
+  } else if (discoveryState.lastError) {
+    status.textContent = "The last check failed: " + discoveryState.lastError;
+  } else if (discoveryState.lastRun) {
+    status.textContent = `Last checked ${new Date(discoveryState.lastRun).toLocaleString()} — ${pending.length} waiting on you.`;
+  } else {
+    status.textContent = "On — the first check runs shortly.";
+  }
+  const rows = pending.map(discoveryRow);
+  for (const d of watched.slice(0, 5)) {
+    rows.push(`<div class="inbox-item"><span><strong>${esc(d.repo)}</strong> — watching it now.</span></div>`);
+  }
+  list.innerHTML = rows.join("");
+  wireDiscoveryActions(list);
+}
+
+async function saveDiscoverySettings() {
+  try {
+    discoveryState = await apiPost("/api/discoveries/settings", { enabled: $("aw-enabled").checked, auto: $("aw-auto").checked });
+  } catch { /* the re-render shows the stored state */ }
+  renderDiscoveries();
+}
+$("aw-enabled").addEventListener("change", saveDiscoverySettings);
+$("aw-auto").addEventListener("change", saveDiscoverySettings);
 
 // ---------- Demo build + diagnostics zip (v1.0.0) ----------
 $("demo-build").addEventListener("click", async () => {
@@ -2552,6 +2621,7 @@ async function loadWatches() {
   loadQueueStatus();
   loadFolderWatches();
   loadWizardRepos();
+  loadDiscoveries();
   try {
     watchState = await api("/api/watches");
   } catch { return; }

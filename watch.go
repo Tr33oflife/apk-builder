@@ -305,6 +305,8 @@ type Watcher struct {
 	soundFn  func()
 	mu       sync.Mutex
 	lastPoll map[string]time.Time
+	// lastDiscover throttles the account-watch cycle (v1.1.0).
+	lastDiscover time.Time
 }
 
 func NewWatcher(store *Store, builds *BuildManager) *Watcher {
@@ -394,6 +396,7 @@ func (w *Watcher) Tick() {
 		w.evaluate(e)
 	}
 	w.pruneRetention()
+	w.maybeDiscover()
 }
 
 // PollNow evaluates every enabled entry immediately (the UI's

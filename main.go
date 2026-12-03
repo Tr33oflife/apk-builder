@@ -3,8 +3,8 @@ package main
 // AI EDITOR STAMP
 // AI: Igor
 // Date: 2026-12-03
-// Build/Version: 1.0.3
-// Change: The mockup v2 design transcribed from the mockup's own recovered HTML (mockup/mockup-v2.html), element by element — v1.0.0 and v1.0.2 both shipped paraphrases of it and the owner rejected both. New: top bar with version chip; sidebar Profiles list with lit watch dots and the GitHub Connected block; Home headed "Ready to build" with the toolchain sentence, the source bar (dashed drop zone beside captioned Open a folder / Open a source .zip buttons), and tag-pill project cards (Watching line, Last line, Build now); Build pane headed by the build's name with the dotted step list; History as rows in one panel; the build bar moved to the bottom of the window with the gold-to-green progress track; the whole palette/depth register set to the mockup's quiet GitHub-dark values. Carries v1.0.2 whole.
+// Build/Version: 1.1.0
+// Change: GitHub account watch — a third watch kind that watches the whole signed-in account: on a five-minute cycle it lists the account's repos, probes the new/changed unwatched ones for an apk_builder.yaml at the default branch root, and offers each hit as a discovery (Home inbox + Watches screen card) with Watch it / Build now / Ignore; a Settings toggle makes discoveries become manifest watches automatically (they still baseline first, so nothing builds until the next push). New backend in discover.go (state in account-watch.json, probed-repo map keyed on pushed_at so unchanged repos cost no calls); repoSummary learned pushed_at. Carries v1.0.3 whole.
 // Next AI: update this stamp whenever you change the app — replace the values, never stack a second stamp.
 
 // APK Builder — a Windows desktop program that builds signed Android
@@ -36,7 +36,7 @@ import (
 )
 
 // AppVersion is the user-visible version, matched by versioninfo.json.
-const AppVersion = "1.0.3"
+const AppVersion = "1.1.0"
 
 //go:embed ui
 var uiFS embed.FS
@@ -361,6 +361,9 @@ func (s *Server) routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/watches/release", s.handleWatchRelease)
 	mux.HandleFunc("POST /api/watches/resolve", s.handleWatchResolve)
 	mux.HandleFunc("POST /api/watches/dismiss", s.handleWatchDismiss)
+	mux.HandleFunc("GET /api/discoveries", s.handleGetDiscoveries)
+	mux.HandleFunc("POST /api/discoveries/settings", s.handleDiscoverySettings)
+	mux.HandleFunc("POST /api/discoveries/act", s.handleDiscoveryAct)
 	mux.HandleFunc("GET /api/history", s.handleHistory)
 	mux.HandleFunc("POST /api/publish", s.handlePublish)
 	mux.HandleFunc("POST /api/install-tv", s.handleInstallTV)
@@ -850,6 +853,11 @@ func (s *Server) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 	st.HouseRemoteSeeded = st.HouseRemoteSeeded || s.store.Settings.HouseRemoteSeeded
 	st.PlezyWatchSeeded = st.PlezyWatchSeeded || s.store.Settings.PlezyWatchSeeded
 	st.TavVWinSeeded = st.TavVWinSeeded || s.store.Settings.TavVWinSeeded
+	// The account-watch toggles live on the Watches screen's
+	// own card (v1.1.0); the settings form does not carry
+	// them, so a form save must not clear them either.
+	st.AccountWatchEnabled = st.AccountWatchEnabled || s.store.Settings.AccountWatchEnabled
+	st.AccountWatchAuto = st.AccountWatchAuto || s.store.Settings.AccountWatchAuto
 	s.store.Settings = st
 	s.store.mu.Unlock()
 	if err := s.store.SaveSettings(); err != nil {

@@ -223,6 +223,15 @@ type Settings struct {
 	// never in settings.
 	QueueEnabled bool   `json:"queueEnabled,omitempty"`
 	QueueURL     string `json:"queueUrl,omitempty"`
+	// Account watch (v1.1.0): when enabled, the app lists the
+	// signed-in GitHub account's repos on a slow cycle and
+	// offers any unwatched repo carrying apk_builder.yaml as
+	// a discovery. Auto skips the offer: the repo becomes a
+	// manifest watch on sight (it still baselines first, so
+	// nothing builds until the next push). Set from the
+	// Watches screen's own card, never from the settings form.
+	AccountWatchEnabled bool `json:"accountWatchEnabled,omitempty"`
+	AccountWatchAuto    bool `json:"accountWatchAuto,omitempty"`
 	// MaxConcurrentBuilds (v1.0.0): the resource guardrail —
 	// how many builds may run at once (a paired also-build
 	// counts). 0 means the default of 2. The sequential
@@ -375,6 +384,7 @@ type Store struct {
 	Watches       []WatchEntry       // v0.7.0 git-watch registry (watches.json)
 	Ledger        []WatchLedgerEntry // v0.7.0 per-SHA ledger (watch-ledger.json)
 	FolderWatches []FolderWatch      // v0.9.14 folder-watch registry (folder-watches.json)
+	AccountWatch  AccountWatchState  // v1.1.0 account-watch bookkeeping (account-watch.json)
 }
 
 // DataDir resolves the data directory: explicit override first (tests,
@@ -464,6 +474,15 @@ func LoadStore(dir string) (*Store, error) {
 	}
 	if err := readJSON(filepath.Join(dir, "folder-watches.json"), &s.FolderWatches); err != nil {
 		return nil, fmt.Errorf("folder-watches.json: %w", err)
+	}
+	if err := readJSON(filepath.Join(dir, "account-watch.json"), &s.AccountWatch); err != nil {
+		return nil, fmt.Errorf("account-watch.json: %w", err)
+	}
+	if s.AccountWatch.Probed == nil {
+		s.AccountWatch.Probed = map[string]string{}
+	}
+	if s.AccountWatch.Discoveries == nil {
+		s.AccountWatch.Discoveries = []Discovery{}
 	}
 	if s.Profiles == nil {
 		s.Profiles = []Profile{}
