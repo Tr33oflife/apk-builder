@@ -2,9 +2,9 @@ package main
 
 // AI EDITOR STAMP
 // AI: Igor
-// Date: 2026-12-02
-// Build/Version: 1.0.0
-// Change: The general-release pass: crash recovery (interrupted builds recorded + retryable), disk discipline (per-profile output retention + low-disk preflight), self-update rollback (prev exe kept, health flag, swap watchdog), retry semantics (one quiet retry on transient network failures only), a concurrency guardrail, plain-English failure summaries on every record, a diagnostics ZIP export, the demo-app first build, a Home 'Waiting on you' inbox, log filter/copy/follow-pause, designed empty states, the v2 design-system CSS, and Tabler nav icons. Carries v0.9.44 whole.
+// Date: 2026-12-03
+// Build/Version: 1.0.1
+// Change: New watched project wizard on the Watches screen: one form (repo typed or picked from the signed-in GitHub account, name, branch, route) creates the profile via the queue recipe machinery and the bound build watch together — no seeded build and no two-form path needed to start watching a new repo. Carries v1.0.0 whole.
 // Next AI: update this stamp whenever you change the app — replace the values, never stack a second stamp.
 
 // APK Builder — a Windows desktop program that builds signed Android
@@ -36,7 +36,7 @@ import (
 )
 
 // AppVersion is the user-visible version, matched by versioninfo.json.
-const AppVersion = "1.0.0"
+const AppVersion = "1.0.1"
 
 //go:embed ui
 var uiFS embed.FS
@@ -352,6 +352,7 @@ func (s *Server) routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/version/set", s.handleVersionSet)
 	mux.HandleFunc("GET /api/backup/export", s.handleBackupExport)
 	mux.HandleFunc("POST /api/demo", s.handleDemo)
+	mux.HandleFunc("POST /api/watches/new-project", s.handleNewWatchedProject)
 	mux.HandleFunc("POST /api/backup/import", s.handleBackupImport)
 	mux.HandleFunc("GET /api/watches", s.handleListWatches)
 	mux.HandleFunc("POST /api/watches", s.handleSaveWatch)
