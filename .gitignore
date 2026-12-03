@@ -1,0 +1,6 @@
+*.exe
+*.syso
+/dist*/
+history.json
+pid
+ApkBuilder-data/

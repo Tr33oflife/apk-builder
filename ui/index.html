@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APK Builder</title>
+<link rel="icon" href="icon-256.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand">
+    <img src="icon-256.png" alt="" class="brand-icon">
+    <div>
+      <h1>APK Builder</h1>
+      <p>Local builds, on this PC</p>
+    </div>
+  </div>
+  <nav class="side-nav">
+    <button type="button" class="nav-item active" data-nav="build"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m11.414 10l-7.383 7.418a2.09 2.09 0 0 0 0 2.967a2.11 2.11 0 0 0 2.976 0L14.414 13m3.707 2.293l2.586-2.586a1 1 0 0 0 0-1.414l-7.586-7.586a1 1 0 0 0-1.414 0L9.121 6.293a1 1 0 0 0 0 1.414l7.586 7.586a1 1 0 0 0 1.414 0"/></svg>Build</button>
+    <button type="button" class="nav-item" data-nav="history"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 8v4l2 2"/><path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"/></g></svg>History</button>
+    <button type="button" class="nav-item" data-nav="profiles"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2"/></svg>Profiles</button>
+    <button type="button" class="nav-item" data-nav="watches"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0-4 0"/><path d="M21 12q-3.6 6-9 6t-9-6q3.6-6 9-6t9 6"/></g></svg>Watches <span id="nav-watch-badge" class="nav-badge" hidden></span></button>
+    <button type="button" class="nav-item" data-nav="processes"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 6h11M9 12h11M9 18h11M5 6v.01M5 12v.01M5 18v.01"/></svg>Processes</button>
+    <button type="button" class="nav-item" data-nav="cleanup"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16m-10 4v6m4-6v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>Clean up</button>
+    <button type="button" class="nav-item" data-nav="settings"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37c1 .608 2.296.07 2.572-1.065"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0-6 0"/></g></svg>Settings</button>
+  </nav>
+  <div class="side-foot">
+    <button type="button" id="quit-app" class="quit-btn">Quit APK Builder</button>
+    <div id="token-chip" class="token-chip">GitHub token: checking…</div>
+    <button type="button" id="gh-disconnect" class="quit-btn" hidden>Disconnect GitHub</button>
+    <p class="side-note">Keystores and passwords never leave this PC.</p>
+  </div>
+</aside>
+<main>
+<button type="button" id="build-bar" hidden>
+  <span class="build-bar-dot"></span>
+  <span id="build-bar-text"></span>
+  <span id="build-bar-parked" class="build-bar-parked" hidden></span>
+  <span class="build-bar-hint">View</span>
+</button>
+<div id="status-banner" hidden><span id="status-banner-text"></span><button type="button" id="status-banner-x" aria-label="Dismiss">✕</button></div>
+<div id="update-banner" class="update-banner" hidden>
+  <span id="update-banner-text"></span>
+  <button type="button" id="update-banner-apply" class="primary">Update now</button>
+  <button type="button" id="update-banner-x" aria-label="Dismiss">✕</button>
+</div>
+  <ol class="stepper" id="stepper">
+    <li data-step="1" class="active">1 · Source</li>
+    <li data-step="2">2 · Set up</li>
+    <li data-step="3">3 · Build</li>
+  </ol>
+
+  <!-- ============ STEP 1 · SOURCE ============ -->
+  <section id="screen-1" class="screen active">
+    <div id="inbox-card" class="card" hidden>
+      <h2>Waiting on you</h2>
+      <div id="inbox-list"></div>
+    </div>
+
+    <div id="welcome-card" class="card" hidden>
+      <h2>New here? See a build land first</h2>
+      <p class="hint">The demo app is a tiny project hosted on GitHub. Building it takes about two minutes and touches nothing of yours — no keystore, no publishing. It is the fastest way to see the whole path: clone, build, sign, done.</p>
+      <div class="button-row">
+        <button type="button" id="demo-build" class="primary">Build the demo app</button>
+        <span id="demo-msg" class="message"></span>
+      </div>
+    </div>
+
+    <div id="your-projects" class="card" hidden>
+      <h2>Your projects</h2>
+      <div id="project-cards" class="project-cards"></div>
+    </div>
+
+    <div class="grid-two">
+      <div class="card">
+        <h2>Drop a project</h2>
+        <div id="drop-source" class="dropzone">
+          <div class="dz-title">Drop the project source here</div>
+          <div class="dz-sub">A folder, or a .zip of one. Generated folders (build, .git, .dart_tool) are skipped.</div>
+          <div class="button-row dz-buttons">
+            <button type="button" id="pick-zip">Choose a .zip…</button>
+            <button type="button" id="pick-folder">Choose a folder…</button>
+          </div>
+          <div id="drop-source-status" class="dz-status"></div>
+        </div>
+        <input type="file" id="source-zip-input" accept=".zip" hidden>
+        <input type="file" id="source-folder-input" webkitdirectory hidden>
+        <div class="drop-row">
+          <div id="drop-keystore" class="dropzone small">
+            <div class="dz-title">Keystore <span class="qhelp" title="The file that holds your app's signing key — its digital signature. Every update of an app must be signed with the same keystore, or phones will refuse it as a different app. Keep it safe and backed up.">?</span></div>
+            <div class="dz-sub">Drop a .jks / .keystore, or click to choose</div>
+            <div class="button-row"><button type="button">Choose keystore…</button></div>
+            <div id="drop-keystore-status" class="dz-status"></div>
+          </div>
+          <div id="drop-keyfile" class="dropzone small">
+            <div class="dz-title">Keyfile <span class="qhelp" title="A small text file (key.properties) that names the keystore, its passwords and the key alias — so you never have to type passwords. If your project has one, it replaces the keystore passwords entirely.">?</span></div>
+            <div class="dz-sub">Drop a key.properties, or click to choose — then no passwords to type</div>
+            <div class="button-row"><button type="button">Choose keyfile…</button></div>
+            <div id="drop-keyfile-status" class="dz-status"></div>
+          </div>
+        </div>
+        <input type="file" id="keystore-file-input" accept=".jks,.keystore" hidden>
+        <input type="file" id="keyfile-file-input" accept=".properties" hidden>
+        <p class="hint">Dropped files stay on this PC, in the app's own data folder — the keystore is never sent anywhere.</p>
+      </div>
+
+      <div class="card">
+        <h2>…or connect GitHub</h2>
+        <div id="gh-connect">
+          <p class="hint">Pick one of your repositories and a branch — the Codemagic way.
+            Uses the same sign-in as publishing.</p>
+          <div id="gh-token-form">
+            <div class="button-row">
+              <button id="gh-login" class="primary">Connect GitHub</button>
+              <span class="hint">Opens GitHub in your browser — approve there, no token to paste.</span>
+            </div>
+            <div id="gh-login-wait" hidden>
+              <p class="hint">Enter this code at <strong>github.com/login/device</strong>:</p>
+              <p id="gh-login-code" class="login-code"></p>
+              <p class="hint">Waiting for approval… this card finishes on its own once you approve.</p>
+              <div class="button-row">
+                <button id="gh-login-open" type="button">Open GitHub</button>
+                <button id="gh-login-cancel" type="button">Cancel</button>
+              </div>
+            </div>
+            <p id="gh-login-msg" class="message"></p>
+            <div class="button-row">
+              <input id="gh-token" type="password" placeholder="…or paste a GitHub token (repo access) instead" autocomplete="off">
+              <label class="inline-check"><input type="checkbox" id="gh-remember" checked> Remember</label>
+              <button id="gh-save-token">Save token</button>
+            </div>
+          </div>
+          <div id="gh-picker" hidden>
+            <label>Repository
+              <input id="gh-filter" placeholder="Filter repositories…">
+            </label>
+            <div id="gh-repos" class="repo-list"><p class="muted">Loading…</p></div>
+            <label>Branch
+              <select id="gh-branch"></select>
+            </label>
+            <p id="gh-chosen" class="message"></p>
+          </div>
+        </div>
+        <details class="manual-url">
+          <summary>…or paste any git URL</summary>
+          <label>Repository URL <input id="m-url" placeholder="https://github.com/owner/repo.git"></label>
+          <label>Branch <input id="m-branch" placeholder="main"></label>
+        </details>
+      </div>
+    </div>
+
+    <div class="card strip">
+      <div class="row-between">
+        <div>
+          <h2 class="inline-h">Toolchain</h2>
+          <span id="health-summary" class="hint">Not checked yet.</span>
+        </div>
+        <div class="button-row">
+          <button id="h-run" class="primary">Run checks</button>
+          <button id="to-settings" type="button">Toolchain &amp; settings</button>
+          <button id="to-step2" class="primary" disabled>Next →</button>
+          <span id="next-reason" class="hint">Choose a saved project above, drop a source, or connect GitHub to continue.</span>
+        </div>
+      </div>
+      <div id="setup-checklist" class="setup-checklist"><p class="muted">Checking your setup…</p></div>
+    </div>
+
+
+
+
+  </section>
+
+  <!-- ============ HISTORY ============ -->
+  <section id="screen-history" class="screen">
+    <div class="card">
+      <div class="row-between">
+        <h2>Recent builds</h2>
+        <button id="h-refresh" type="button">Refresh</button>
+      </div>
+      <div id="h-current" class="hist-record hist-current" hidden></div>
+      <div id="hist-list"><p class="muted">No builds yet.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ PROFILES ============ -->
+  <section id="screen-profiles" class="screen">
+    <div class="card">
+      <h2>Profiles — edit by hand</h2>
+      <div class="grid-two">
+        <div>
+          <h3>Profiles</h3>
+          <ul id="p-list" class="profile-list"></ul>
+          <button id="p-new">New profile</button>
+        </div>
+        <form id="p-form">
+          <input type="hidden" id="p-id">
+          <fieldset>
+            <legend>Source</legend>
+            <label>Name <input id="p-name"></label>
+            <label>Project type
+              <select id="p-type">
+                <option value="flutter">Flutter — Android APK</option>
+                <option value="gradle">Android Gradle — Kotlin/Java</option>
+                <option value="go">Go — Windows .exe</option>
+                <option value="flutter-win">Flutter — Windows bundle</option>
+              </select>
+            </label>
+            <label>Source mode
+              <select id="p-mode">
+                <option value="git">Git repository (clone / pull)</option>
+                <option value="local">Local folder (build in place)</option>
+              </select>
+            </label>
+            <div class="mode-git">
+              <label>Repository URL <input id="p-repo"></label>
+              <label>Default branch <input id="p-branch"></label>
+              <label>Work folder (clone) <span class="path-field"><input id="p-work"><button type="button" data-pick="folder" data-target="p-work">Browse</button><button type="button" data-openpath="p-work">Open</button></span></label>
+            </div>
+            <div class="mode-local" id="p-mode-local">
+              <label>Local source folder <span class="path-field"><input id="p-local"><button type="button" data-pick="folder" data-target="p-local">Browse</button><button type="button" data-openpath="p-local">Open</button></span></label>
+              <div class="button-row">
+                <button type="button" id="p-pick-zip">Choose source .zip…</button>
+                <span id="p-zip-status" class="hint">Choose a zip — or drop one straight onto that button. It is unpacked into the app's staged sources, and this profile points at the unpacked folder.</span>
+              </div>
+              <input type="file" id="p-source-zip-input" accept=".zip" hidden>
+            </div>
+            <label>Output folder <span class="path-field"><input id="p-output"><button type="button" data-pick="folder" data-target="p-output">Browse</button><button type="button" data-openpath="p-output">Open</button></span></label>
+            <label>Deliver finished APKs to <select id="p-deliver"><option value="">Nowhere — output folder only</option></select> <span class="hint">A folder watch (Watches room) — e.g. a Google Drive folder, so finished builds sync to your devices.</span></label>
+          </fieldset>
+          <fieldset>
+            <legend>Build</legend>
+            <label class="advanced-opt">Expected Flutter version <input id="p-flutter" placeholder="3.47.9"></label>
+            <label>Codegen command <input id="p-codegen" placeholder="bash scripts/codegen.sh"></label>
+            <label>Test command <input id="p-tests" placeholder="flutter test …"></label>
+            <label class="advanced-opt">Dart defines (one per line, key=value) <textarea id="p-defines" rows="3"></textarea></label>
+            <div class="field-label advanced-opt">ABIs <span class="qhelp" title="An ABI is a processor family: armeabi-v7a (32-bit, most TVs) and arm64-v8a (64-bit). The offsets are extra version-code bumps on top of Flutter's own ABI code × 1000 formula — leave them at 0 unless you know a build needs one.">?</span> and extra version-code offsets — leave at 0: Flutter stamps split APKs as ABI code × 1000 + build (armeabi-v7a 1225, arm64-v8a 2225 for build 225)</div>
+            <div id="p-abis" class="abi-editor advanced-opt"></div>
+            <label class="advanced-opt">Output name pattern <input id="p-pattern" placeholder="<Name>-<versionName>-<versionCode>-<abi>.apk"></label>
+            <label>Windows bundle executable name <span class="qhelp" title="Windows bundle profiles only: the .exe inside the built bundle (for example tavv.exe). Leave blank if the bundle holds exactly one .exe — the builder finds it.">?</span> <input id="p-win-exe" placeholder="tavv.exe"></label>
+            <label>Windows bundle name (for the zip file) <span class="qhelp" title="Windows bundle profiles only: the finished bundle is zipped as <name>-<version>-<build>-windows-x64.zip — the name the release carries.">?</span> <input id="p-win-bundle" placeholder="TavV"></label>
+          </fieldset>
+          <fieldset id="p-signing">
+            <legend>Signing</legend>
+            <label>Keystore path <span class="qhelp" title="The file that holds your app's signing key — its digital signature. Every update must be signed with the same keystore, or phones refuse it. Keep it backed up.">?</span> <span class="path-field"><input id="p-keystore"><button type="button" data-pick="file" data-exts="jks,keystore" data-label="Keystore" data-target="p-keystore">Browse</button></span></label>
+            <label>Keyfile (key.properties) — optional <span class="qhelp" title="A small text file that names the keystore, its passwords and the key alias — with one, nobody has to type passwords at build time.">?</span> <span class="path-field"><input id="p-keyfile"><button type="button" data-pick="file" data-exts="properties" data-label="Keyfile" data-target="p-keyfile">Browse</button></span></label>
+            <p class="hint" id="p-signing-status">Or drop the files anywhere in this Signing box — keystore and keyfile can be dropped together; each lands in its own field, stored on this PC.</p>
+            <p class="hint" id="p-signing-inspect"></p>
+            <div class="button-row"><button type="button" id="p-gen-keystore">Generate a keystore…</button><span class="hint">For an app that doesn't have one yet — made on this PC, with its keyfile.</span></div>
+            <label>Key alias <input id="p-alias"></label>
+            <label class="advanced-opt">Expected signer SHA-256 <span class="qhelp" title="The fingerprint of the signing key you expect. Builds are checked against it afterwards, so a wrong key can never slip out unnoticed.">?</span> <input id="p-signer" placeholder="certificate fingerprint, colons optional"></label>
+          </fieldset>
+          <fieldset>
+            <legend>Publish</legend>
+            <label>Publish target (owner/repo, optional) <span class="qhelp" title="The GitHub repository finished builds are uploaded to when you press Publish. Leave blank to never publish this project from here.">?</span> <input id="p-publish"></label>
+            <label>Also build after this one <select id="p-also-build"><option value="">— nothing —</option></select> <span class="hint">When a build of this profile succeeds, the chosen profile is built right after it, from the same commit — the Windows bundle alongside the APKs, for example. The chosen profile signs and publishes by its own settings; no password is typed for it, so its signing must come from its keyfile (the Windows route needs none).</span></label>
+            <label class="advanced-opt">Release tag pattern <input id="p-tag" placeholder="v<versionName>-<versionCode>"></label>
+            <label class="inline-check"><input type="checkbox" id="p-autopublish"> Publish automatically after a successful build</label>
+            <label class="inline-check"><input type="checkbox" id="p-autoinstall"> Install on TV automatically after a successful build</label>
+            <label>TV address for auto-install <input id="p-tvaddress" placeholder="192.168.1.50"></label>
+            <label class="inline-check"><input type="checkbox" id="p-watchpaused"> Pause git-watch builds for this project <span class="hint">— watched commits naming this profile are ledgered as skipped while this is on</span></label>
+          </fieldset>
+          <div class="button-row">
+            <button type="submit" class="primary">Save profile</button>
+            <button type="button" id="p-duplicate">Duplicate</button>
+            <button type="button" id="p-delete" class="danger">Delete</button>
+          </div>
+          <p id="p-message" class="message"></p>
+        </form>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ WATCHES ============ -->
+  <section id="screen-watches" class="screen">
+    <div class="card">
+      <div class="row-between">
+        <h2>Watched repositories</h2>
+        <div class="button-row"><button type="button" id="w-poll">Check now</button><span id="w-poll-msg" class="message"></span></div>
+      </div>
+      <p class="hint">Registered repos are polled with git ls-remote — git traffic costs no Actions minutes; only workflow runs bill, so keep watched repos workflow-free. <strong>Trust note:</strong> a watched repo is effectively a signing oracle — anything that lands there gets built, and matched projects get signed with the keys on this PC. Private repos only, never shared.</p>
+      <p class="hint">The first poll after a watch is added only records the current head as a baseline — pushes after that are build requests. Every commit is evaluated at most once, ever; the ledger below is the record, including the skips.</p>
+      <div id="w-list"><p class="hint">…</p></div>
+      <h3>Remote queue — parked jobs</h3>
+      <p class="hint">Jobs claimed from the remote build queue that are waiting for their signing passwords. Release one and it builds; the result is reported back to the queue on its own.</p>
+      <div id="queue-parked"><p class="hint">…</p></div>
+      <h3>Folder watches — Drive delivery &amp; landings</h3>
+      <p class="hint">A watched folder works three ways: profiles set to deliver there get their finished APKs copied in automatically; every APK that lands in the folder — from a build, another tool, or a manual drop — is verified (package, version, signer) and logged below once it has finished syncing; and a .zip dropped here with an apk_builder.yaml at its project root is a build drop — it builds with the named profile (parking for its password in the ledger above, like a git drop) and the finished APKs are delivered back here.</p>
+      <div class="row">
+        <label>Name <input id="fw-name" placeholder="Plex Apks (Drive)"></label>
+        <label>Folder <span class="path-field"><input id="fw-folder" placeholder="path to a synced folder"><button type="button" data-pick="folder" data-target="fw-folder">Browse</button></span></label>
+        <label><input type="checkbox" id="fw-enabled" checked> Enabled</label>
+        <button type="button" id="fw-add">Add folder watch</button>
+      </div>
+      <div id="folder-watches"><p class="hint">…</p></div>
+      <h4>Recent landings</h4>
+      <div id="folder-landings"><p class="hint">…</p></div>
+    </div>
+    <div class="card">
+      <h2>Add a watch</h2>
+      <form id="w-form">
+        <label>Repository (owner/repo or git URL) <input id="w-repo" placeholder="Tr33oflife/plezy-fork"></label>
+        <label>Mode
+          <select id="w-mode">
+            <option value="manifest">Manifest — the repo carries apk_builder.yaml; the push is the drop</option>
+            <option value="bound">Bound — no file in the repo; this registration says what to do</option>
+          </select>
+        </label>
+        <div id="w-bound-fields" hidden>
+          <label>Watch
+            <select id="w-refkind">
+              <option value="branch">A branch</option>
+              <option value="tags">Tags matching a pattern</option>
+            </select>
+          </label>
+          <label>Tag pattern <input id="w-tagpattern" placeholder="v*"></label>
+          <label>Action
+            <select id="w-action">
+              <option value="notify">Notify only</option>
+              <option value="download">Download / stage the source</option>
+              <option value="build">Build with a profile</option>
+            </select>
+          </label>
+          <label>Profile (for build) <select id="w-profile"></select></label>
+        </div>
+        <label>Branch <input id="w-branch" value="main"></label>
+        <label>Poll every
+          <select id="w-poll-every">
+            <option value="30">30 seconds</option>
+            <option value="60">1 minute</option>
+            <option value="120" selected>2 minutes</option>
+            <option value="300">5 minutes</option>
+            <option value="600">10 minutes</option>
+            <option value="900">15 minutes</option>
+            <option value="1800">30 minutes</option>
+          </select>
+        </label>
+        <label class="inline-check"><input type="checkbox" id="w-enabled" checked> Enabled</label>
+        <div class="button-row"><button type="submit" class="primary" id="w-submit">Add watch</button><button type="button" id="w-cancel-edit" hidden>Cancel edit</button><span id="w-form-msg" class="message"></span></div>
+      </form>
+      <p class="hint">Bound mode is for repos you don't control — upstream release tags are the classic case: notify, or stage the source for a later sync, without auto-building someone else's project.</p>
+    </div>
+    <div class="card">
+      <h2>Activity — the SHA ledger</h2>
+      <p class="hint">Every evaluated commit or tag, with its verdict. Parked entries wait for you here: NEEDS PASSWORD releases with the password typed at this PC (never stored), NEEDS PROFILE waits for a profile, a key, or your call to build unsigned.</p>
+      <div id="w-ledger"><p class="hint">…</p></div>
+    </div>
+  </section>
+
+  <section id="screen-processes" class="screen">
+    <div class="card">
+      <div class="row-between">
+        <h2>Builds<span id="proc-builds-count" class="proc-count"></span></h2>
+        <span class="hint">Updates every 2 seconds while this page is open. Refresh the page any time — this list is the server's truth, not the tab's.</span>
+      </div>
+      <div id="proc-builds"><p class="hint">…</p></div>
+    </div>
+    <div class="card">
+      <h2>Tool processes this app started<span id="proc-children-count" class="proc-count"></span></h2>
+      <p class="hint">Every command the builder is running right now — a build step, a health probe, a git sync, an install. A row that outlives the step that started it is a hang in the making; killing one ends it and anything it started.</p>
+      <div id="proc-children"><p class="hint">…</p></div>
+    </div>
+    <div class="card">
+      <h2>Other build-tool processes on this PC<span id="proc-system-count" class="proc-count"></span></h2>
+      <p class="hint">Java / Gradle, Dart, adb and git processes this app did not start — leftovers from builds that froze or crashed land here. Killing one ends it and anything it started; a Gradle daemon killed here simply restarts on the next build.</p>
+      <div id="proc-system"><p class="hint">…</p></div>
+    </div>
+  </section>
+
+  <section id="screen-settings" class="screen">
+    <div class="card">
+      <h2>Updates</h2>
+      <p id="upd-status" class="hint">Not checked yet.</p>
+      <div class="button-row">
+        <button type="button" id="upd-check">Check now</button>
+        <button type="button" id="upd-apply" class="primary" disabled>Update now</button>
+        <span id="upd-msg" class="message"></span>
+      </div>
+      <p class="hint">Updates come from this app's own GitHub releases page. The download is verified against the release's checksums before anything is replaced, and the app restarts itself to finish. Checks run at startup at most once a day, and never download anything on their own.</p>
+      <div class="button-row">
+        <button type="button" id="s-notify">Enable build-finish notifications</button>
+        <span id="s-notify-msg" class="message"></span>
+      </div>
+      <p class="hint">Notifications use the browser's own notification permission: when a build finishes while this tab is in the background, you get a system notification as well as the beep and flashing title.</p>
+    </div>
+    <div class="card">
+      <h2>Backup &amp; restore</h2>
+      <p class="hint">One file carrying this installation's profiles, settings, build history and dropped key files (keystores and keyfiles, passwords inside them included — treat the backup file as a secret and keep it somewhere private). Work folders, staged sources and built APKs are not included; profiles point at them by path.</p>
+      <div class="button-row">
+        <button type="button" id="s-backup-download">Download backup</button>
+        <input type="file" id="s-backup-file" accept=".zip" hidden>
+        <button type="button" id="s-backup-restore">Restore from backup…</button>
+        <span id="s-backup-msg" class="message"></span>
+      </div>
+      <p class="hint">Restoring replaces the current profiles, settings and history with the backup's. The setup being replaced is first saved inside the app's data folder as pre-import-backup.zip, so a restore can be undone by restoring that file.</p>
+    </div>
+    <div class="card">
+      <div class="row-between">
+        <h2>Toolchain &amp; settings</h2>
+        <div class="button-row">
+          <button id="health-toggle" type="button">Hide details</button>
+          <button id="h-run2" class="primary" type="button">Run checks</button>
+        </div>
+      </div>
+      <div id="health-panel">
+        <form id="s-form" class="settings-grid">
+          <label>Git path <input id="s-git" placeholder="auto"></label>
+          <label>Flutter path <input id="s-flutter" placeholder="auto"></label>
+          <label>Windows Flutter path (3.47.1, Windows bundle builds) <input id="s-winflutter" placeholder="auto"></label>
+          <label>GitHub login client ID <input id="s-gh-client" placeholder="set once — see below" autocomplete="off"></label>
+          <p class="hint">For the Connect GitHub button: register an OAuth App once under your GitHub account (GitHub → Settings → Developer settings → OAuth Apps → New OAuth App, tick "Enable Device Flow") and paste its client ID here. The ID is public — the login flow has no secret. Leave blank while a baked-in ID is in use.</p>
+          <label>Java home <input id="s-java" placeholder="auto (JAVA_HOME)"></label>
+          <label>Android SDK path <input id="s-sdk" placeholder="auto (ANDROID_HOME)"></label>
+          <label>Go path (Windows .exe builds) <input id="s-go" placeholder="auto"></label>
+          <label>Storage folder (sources, project work and new outputs) <span class="path-field"><input id="s-storage" placeholder="C:\Users\you\ApkBuilder"><button type="button" data-pick="folder" data-target="s-storage">Browse</button><button type="button" data-openpath="s-storage">Open</button></span></label>
+          <p class="hint">Choose a folder such as <strong>D:\APKBuilder</strong>. Inside it the app uses <strong>sources</strong>, <strong>work</strong> and <strong>output</strong>. Saving changes where new sources and projects go. Use the move button to relocate existing staged sources and update profiles that point at them; it copies first and never deletes the old copy until the new one is complete.</p>
+          <div class="button-row"><button type="button" id="s-move-sources">Move existing staged sources to this folder</button><button type="button" id="s-move-work">Move work folders to this folder</button><span id="s-storage-msg" class="message"></span></div>
+          <label class="check-row"><input type="checkbox" id="s-beginner"> Beginner mode <span class="hint">— hide the advanced options (Dart defines, signer hashes, ABI offsets, name/tag patterns) in the wizard and profile editor, leaving the simple path. Nothing about the builds changes.</span></label>
+          <label class="check-row"><input type="checkbox" id="s-kotlin-inc"> Keep Kotlin incremental compilation <span class="hint">— faster rebuilds, but on Windows its caches can fail to close and kill the build. Leave off unless you know you want it.</span></label>
+          <label class="check-row"><input type="checkbox" id="s-gradle-parallel"> Gradle parallel tasks <span class="hint">— experimental speed toggle; measure it on the same project before trusting it.</span></label>
+          <label class="check-row"><input type="checkbox" id="s-gradle-cache"> Gradle build cache <span class="hint">— experimental speed toggle; reuses task outputs across builds of the same inputs.</span></label>
+          <label>Builds running at once (most) <input id="s-max-concurrent" type="number" min="1" max="4" placeholder="2"> <span class="hint">— the resource guardrail: extra builds queue instead of piling onto the PC. A paired also-build counts as one.</span></label>
+          <label>Finished builds to keep per project <input id="s-keep-outputs" type="number" min="1" max="100" placeholder="10"> <span class="hint">— disk discipline: older builds' APKs and logs are pruned automatically; the History records stay.</span></label>
+          <label>Keep staged watch downloads (count) <input id="s-watch-retention" type="number" min="0" max="50" placeholder="0 = keep all"> <span class="hint">— the watcher prunes its own oldest drop-source folders beyond this count. Sender files are never deleted; 0 keeps everything.</span></label>
+          <label>Remote build queue URL <input id="s-queue-url" placeholder="https://apk-build-queue.example.workers.dev"></label>
+          <label class="check-row"><input type="checkbox" id="s-queue-enabled"> Poll the remote build queue <span class="hint">— jobs posted to the queue are claimed and built with the profiles on this PC. Signing passwords never travel through the queue: a job whose profile needs them parks in the Watches room until you release it here.</span></label>
+          <label class="check-row"><input type="checkbox" id="s-notify-builds"> Windows notifications for background builds <span class="hint">— a tray notification pops when a watcher, folder drop or queue job grabs a build, when any build finishes, and when one parks for its signing password.</span></label>
+          <label class="check-row"><input type="checkbox" id="s-sound-builds"> Sound when a background build is grabbed <span class="hint">— the Windows Asterisk sound plays when a watcher, folder drop or queue job starts a build, queues one, or parks one for its password.</span></label>
+          <label class="check-row"><input type="checkbox" id="s-parallel-chain"> Build the “also build” profile at the same time <span class="hint">— when a profile has an also-build target (TavV → TavV Windows), a pinned-commit build (watcher, queue, retry) starts both together instead of the second waiting for the first to succeed. The second build publishes only if the main build succeeds. Manual builds still chain one after the other, because their commit is not known until the source syncs.</span></label>
+          <label class="check-row"><input type="checkbox" id="s-tray-close"> Closing the window keeps APK Builder running in the tray <span class="hint">— the X hides the app to the system tray instead of quitting: watchers, the queue and running builds keep going. Double-click the tray icon to reopen; right-click it to quit. Untick to make the X quit as it did before.</span></label>
+          <div class="button-row"><button type="submit">Save paths</button><span id="s-save-msg" class="message"></span></div>
+        </form>
+        <div class="queue-token-box">
+          <label>Build queue token <input id="q-token" type="password" placeholder="paste the builder token once — stored in Credential Manager" autocomplete="off"></label>
+          <div class="button-row"><button type="button" id="q-token-save">Save token</button><button type="button" id="q-token-clear">Forget token</button><span id="q-status" class="message"></span></div>
+          <label>ntfy topic or URL — phone notifications <input id="s-ntfy" placeholder="https://ntfy.sh/your-topic"></label>
+          <div class="button-row"><button type="button" id="n-test">Test ntfy</button><span id="n-test-msg" class="message"></span></div>
+          <label>Discord webhook URL <input id="s-discord" placeholder="https://discord.com/api/webhooks/..."></label>
+          <div class="button-row"><button type="button" id="d-test">Test Discord</button><span id="d-test-msg" class="message"></span></div>
+          <label class="check-row"><input type="checkbox" id="s-notify-muted"> Mute phone &amp; Discord notifications <span class="hint">— tray notifications keep working; only the outbound ones pause. The results relay below is not muted.</span></label>
+          <label>Build results relay URL <input id="s-results-url" placeholder="https://apk-build-results.example.workers.dev"></label>
+          <label class="check-row"><input type="checkbox" id="s-results-enabled"> Send finished builds to the results relay <span class="hint">— each finished build's outcome and full log go to the relay, where Igor reads them and reports failures with the cause, instead of you pasting logs into chat.</span></label>
+          <label>Results relay token <input id="r-token" type="password" placeholder="paste the builder token once — stored in Credential Manager" autocomplete="off"></label>
+          <div class="button-row"><button type="button" id="r-token-save">Save token</button><button type="button" id="r-token-clear">Forget token</button><button type="button" id="r-test">Test relay</button><span id="r-status" class="message"></span></div>
+          <div class="button-row"><span id="r-test-msg" class="message"></span></div>
+        </div>
+        <div id="h-results"><p class="muted">Not run yet.</p></div>
+        <div id="install-progress" class="message"></div>
+        <details id="h-doctor-wrap">
+          <summary>flutter doctor output</summary>
+          <div class="button-row"><button type="button" id="h-doctor-run">Run flutter doctor</button></div>
+          <div class="button-row"><button type="button" id="h-diagnostics">Copy diagnostics</button><button type="button" id="h-diagnostics-zip">Download diagnostics (.zip)</button></div>
+          <p class="hint">Diagnostics copies versions and tool paths for a bug report — never passwords or tokens.</p>
+          <pre id="h-doctor" class="log small"></pre>
+        </details>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ============ CLEAN UP ============ -->
+  <section id="screen-cleanup" class="screen">
+    <div class="card">
+      <div class="row-between"><h2>Build outputs</h2><button type="button" id="cleanup-refresh">Refresh</button></div>
+      <p class="hint">Generated outputs inside each project's tree (build/ and .dart_tool/). Cleaning one is the fix for poisoned-cache failures — sources are never touched; the next build re-creates everything and runs longer.</p>
+      <div id="cleanup-outputs"><p class="hint">…</p></div>
+    </div>
+
+    <div class="card">
+      <h2>Built files &amp; logs</h2>
+      <p class="hint">Finished APKs, exes and build logs sitting in the output folders. Delete the ones you no longer need.</p>
+      <div id="cleanup-artifacts"><p class="hint">…</p></div>
+      <div class="button-row"><button type="button" id="cleanup-prune-logs">Delete build logs older than 30 days</button><span id="cleanup-prune-msg" class="message"></span></div>
+    </div>
+
+    <div class="card">
+      <h2>Build caches</h2>
+      <div id="caches-list"><p class="hint">Measuring…</p></div>
+    </div>
+
+    <div class="card" id="sources-card">
+      <div class="row-between"><h2>Staged sources</h2><button type="button" id="sources-refresh">Refresh</button></div>
+      <p class="hint">Every dropped source keeps a full copy of the project here, plus its build outputs. Removing one frees the disk; a profile pointing at it will need the source dropped again.</p>
+      <div id="sources-list"><p class="hint">…</p></div>
+    </div>
+
+    <div class="card">
+      <h2>Stale profiles</h2>
+      <p class="hint">Profiles whose local source folder no longer exists — leftovers from deleted staged sources. Removing a profile never touches any files.</p>
+      <div id="cleanup-stale"><p class="hint">…</p></div>
+    </div>
+  </section>
+
+  <!-- ============ STEP 2 · SET UP ============ -->
+  <section id="screen-2" class="screen">
+    <div class="card">
+      <h2>Set up the build</h2>
+      <p id="s2-source-summary" class="hint"></p>
+      <p id="s2-ready" class="ready-line"></p>
+      <p id="s2-disk" class="hint"></p>
+      <div id="s2-version-row" class="version-row" hidden>
+        <span id="s2-version-current" class="hint"></span>
+        <label>New version <input id="s2-version-name" size="12" placeholder="2.27.0"></label>
+        <label id="s2-version-code-wrap">Build / code <input id="s2-version-code" size="7" inputmode="numeric" placeholder="249"></label>
+        <button type="button" id="s2-version-set">Set version</button>
+        <span id="s2-version-msg" class="message"></span>
+      </div>
+      <div class="grid-two">
+        <div>
+          <label>Project name <input id="s2-name"></label>
+          <p id="s2-go-hint" class="hint" hidden>Go project (Windows .exe) — the app runs go build for the module root package. No ABIs, no signing (Windows builds ship unsigned), no Flutter. The version comes from the project's versioninfo.json or VERSION file.</p>
+          <p id="s2-gradle-hint" class="hint" hidden>Gradle project (Kotlin/Java) — the project's own build decides its APKs, so there are no ABIs, defines or Flutter version to set here. Signing: drop a keystore/keyfile to inject APK Builder's key, or leave it empty and the project's own signing applies.</p>
+          <p id="s2-win-hint" class="hint" hidden>Flutter Windows bundle — built with the separate Flutter 3.47.1 SDK and the VS C++ tools (see the Health panel). No ABIs, no signing (Windows builds ship unsigned). The finished bundle is zipped as &lt;bundle name&gt;-&lt;version&gt;-&lt;build&gt;-windows-x64.zip.</p>
+          <div id="s2-win-fields" hidden>
+            <label>Bundle executable name <input id="s2-win-exe" placeholder="tavv.exe — blank = the only .exe in the bundle"></label>
+            <label>Bundle name (for the zip file) <input id="s2-win-bundle" placeholder="TavV"></label>
+          </div>
+          <div class="field-label flutter-only abi-only">ABIs to build <span class="qhelp" title="An ABI is a processor family. armeabi-v7a = older 32-bit devices and most TVs; arm64-v8a = modern 64-bit phones and TVs. Building both covers everything; each gets its own APK.">?</span></div>
+          <div id="s2-abis" class="chip-row flutter-only abi-only"></div>
+          <div class="abi-editor flutter-only advanced-opt abi-only" id="s2-offsets"></div>
+          <label class="flutter-only advanced-opt">Dart defines (one per line, key=value) <textarea id="s2-defines" rows="3"></textarea></label>
+          <label>Codegen command <input id="s2-codegen"></label>
+          <label>Test command (optional) <input id="s2-tests"></label>
+        </div>
+        <div>
+          <label class="flutter-only advanced-opt">Expected Flutter version (optional) <input id="s2-flutter" placeholder="3.47.9"></label>
+          <label>Output folder <span class="path-field"><input id="s2-output"><button type="button" data-pick="folder" data-target="s2-output">Browse</button><button type="button" data-openpath="s2-output">Open</button></span></label>
+          <fieldset id="s2-signing">
+            <legend>Signing</legend>
+            <p id="s2-signing-summary" class="hint"></p>
+            <p id="s2-signing-inspect" class="hint"></p>
+            <div class="drop-row">
+              <div id="s2-drop-keystore" class="dropzone small">
+                <div class="dz-title">Keystore</div>
+                <div class="dz-sub">Drop a .jks / .keystore, or click to choose</div>
+                <div class="button-row"><button type="button">Choose keystore…</button></div>
+                <div id="s2-drop-keystore-status" class="dz-status"></div>
+              </div>
+              <div id="s2-drop-keyfile" class="dropzone small">
+                <div class="dz-title">Keyfile</div>
+                <div class="dz-sub">Drop a key.properties, or click to choose — then no passwords to type</div>
+                <div class="button-row"><button type="button">Choose keyfile…</button></div>
+                <div id="s2-drop-keyfile-status" class="dz-status"></div>
+              </div>
+            </div>
+            <input type="file" id="s2-keystore-file-input" accept=".jks,.keystore" hidden>
+            <input type="file" id="s2-keyfile-file-input" accept=".properties" hidden>
+            <div class="button-row"><button type="button" id="s2-gen-keystore">Generate a keystore…</button><span class="hint">For an app that doesn't have one yet — made on this PC, with its keyfile.</span></div>
+            <div id="s2-passwords">
+              <label>Keystore password (store password) <input id="s2-store-password" type="password" autocomplete="off"></label>
+              <label class="inline-check"><input type="checkbox" id="s2-same-password" checked> Key password is the same</label>
+              <label id="s2-keypw-wrap">Key password <input id="s2-key-password" type="password" autocomplete="off"></label>
+            </div>
+          </fieldset>
+          <label>Publish target (owner/repo, optional) <span class="qhelp" title="The GitHub repository the finished build is uploaded to when you press Publish — for example Tr33oflife/tavv-releases. Leave blank if you never publish from here; the Publish button explains itself either way.">?</span> <input id="s2-publish"></label>
+          <label class="advanced-opt">Expected signer SHA-256 (optional) <span class="qhelp" title="The fingerprint of the signing key you expect. After a build, the app checks each APK was signed by this key and warns if a different key signed it — a guard against shipping an update phones would reject.">?</span> <input id="s2-signer" placeholder="Leave blank until the first build tells you"></label>
+          <label class="inline-check"><input type="checkbox" id="s2-autopublish"> Publish automatically after a successful build</label>
+          <label class="inline-check"><input type="checkbox" id="s2-autoinstall"> Install on TV automatically after a successful build</label>
+          <label>TV address for auto-install <input id="s2-tvaddress" placeholder="192.168.1.50"></label>
+        </div>
+      </div>
+      <label class="check-row"><input type="checkbox" id="s2-fast-resume" checked> Fast resume <span class="hint">— skip dependencies, codegen and tests when a previous run completed them on unchanged sources. The build log says when it kicks in.</span></label>
+      <label class="check-row"><input type="checkbox" id="s2-quick"> Quick build — 32-bit only <span class="hint">— builds just the armeabi-v7a APK (the TV smoke test); roughly 5 minutes cheaper than the release pair. Untick for a release.</span></label>
+      <div class="button-row nav-row">
+        <button id="back-to-1">← Back</button>
+        <button id="start-build" class="primary">Build →</button>
+      </div>
+      <p id="s2-message" class="message"></p>
+    </div>
+  </section>
+
+  <!-- ============ STEP 3 · BUILD ============ -->
+  <section id="screen-3" class="screen">
+    <div class="grid-two">
+      <div class="card">
+        <h2>Progress</h2>
+        <p id="b-total" class="hint"></p>
+        <ol id="b-steps" class="steps"><li class="muted">No build yet.</li></ol>
+        <div class="button-row">
+          <button id="b-cancel" class="danger" disabled>Cancel build</button>
+          <button id="b-refresh" type="button">Refresh</button>
+          <span id="b-view-msg" class="hint"></span>
+        </div>
+        <div id="result-card" hidden>
+          <h3>Result</h3>
+          <div id="result-body"></div>
+          <div class="button-row">
+            <button id="result-clean" hidden>Clean build outputs</button>
+            <button id="result-open-folder">Open output folder</button>
+            <button id="result-export-log">Export log</button>
+            <button id="result-publish" class="primary" hidden>Publish to GitHub</button>
+            <button id="result-again">Build again</button>
+            <button id="result-newsource">Build again with a different source…</button>
+            <button id="result-startover">Start over</button>
+          </div>
+          <p id="result-message" class="message"></p>
+          <div id="result-install" hidden>
+            <h4>Install on TV</h4>
+            <label>TV address <input id="tv-address" placeholder="192.168.1.50"></label>
+            <label>Version <select id="tv-abi"></select></label>
+            <div class="button-row"><button id="tv-install" class="primary">Install on TV</button></div>
+            <p id="tv-message" class="message"></p>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row-between">
+          <h2>Log</h2>
+          <button id="b-export-log" type="button">Export log</button>
+        </div>
+        <div class="log-tools">
+          <input id="b-log-filter" type="search" placeholder="Filter the log…">
+          <button id="b-copy-log" type="button">Copy log</button>
+          <button id="b-jump-latest" type="button" hidden>Jump to latest</button>
+        </div>
+        <pre id="b-log" class="log tall"></pre>
+        <label class="inline-check"><input type="checkbox" id="b-autoscroll" checked> Auto-scroll <span class="hint">— pauses when you scroll up; Jump to latest resumes</span></label>
+      </div>
+    </div>
+    <div class="card" id="b-queue-card" hidden>
+      <h2>Queued builds</h2>
+      <p id="b-queue-note" class="hint"></p>
+      <div id="b-queue-list"></div>
+    </div>
+    <div class="card build-end">
+      <div class="button-row">
+        <button id="b-publish" class="primary" disabled>Publish to GitHub</button>
+        <span id="b-publish-msg" class="message">Publish unlocks after a successful build.</span>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="toasts" aria-live="polite"></div>
+</div>
+
+<footer class="foot">APK Builder runs locally on this PC. Keystores and passwords never leave it.</footer>
+
+  <div id="gk-overlay" class="gk-overlay" hidden>
+    <div class="gk-card">
+      <h3>Generate a keystore</h3>
+      <div id="gk-form">
+        <p class="hint">A new signing key, created on this PC with the JDK's keytool, in the folder shown below — with a matching key.properties, so builds sign without password prompts. It never leaves this PC. The pair is filled into this app's signing fields automatically.</p>
+        <label>Keystore name <input id="gk-name" placeholder="release"></label>
+        <label>Key alias <input id="gk-alias" value="release"></label>
+        <label>Certificate name (optional) <input id="gk-cn" placeholder="Android"></label>
+        <label>Valid for (years) <input id="gk-years" type="number" min="1" max="100" value="27"></label>
+        <label>Store password <span class="path-field"><input id="gk-storepass" type="password" autocomplete="off"><button type="button" id="gk-gen-storepass">Generate</button></span></label>
+        <label class="inline-check"><input type="checkbox" id="gk-same" checked> Key password is the same</label>
+        <label id="gk-keypw-wrap">Key password <span class="path-field"><input id="gk-keypass" type="password" autocomplete="off"><button type="button" id="gk-gen-keypass">Generate</button></span></label>
+        <label class="full">Save to folder
+          <span class="path-field"><input id="gk-dir" type="text" spellcheck="false"><button type="button" id="gk-dir-browse">Browse…</button></span>
+        </label>
+        <p id="gk-status" class="hint"></p>
+        <div class="button-row">
+          <button type="button" id="gk-cancel">Cancel</button>
+          <button type="button" id="gk-go" class="primary">Generate</button>
+        </div>
+      </div>
+      <div id="gk-result" hidden>
+        <p class="good">✓ Keystore created.</p>
+        <p class="hint">Certificate SHA-256 fingerprint:</p>
+        <p id="gk-fingerprint" class="mono"></p>
+        <p class="hint" id="gk-paths"></p>
+        <p id="gk-applied" class="hint"></p>
+        <p class="warn-line"><strong>Back this keystore up.</strong> Every future update of the app must be signed with this same key — if the file is lost, updates signed any other way will be refused by phones as a different app.</p>
+        <div class="button-row">
+          <button type="button" id="gk-done" class="primary">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+<script src="app.js"></script>
+
+</body>
+</html>
