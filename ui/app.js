@@ -342,9 +342,11 @@ async function loadTokenStatus() {
   try {
     const st = await api("/api/token");
     const has = st.hasStored || st.hasSession;
-    const chip = $("token-chip");
-    chip.textContent = "GitHub token: " + (has ? "set" : "not set");
-    chip.classList.toggle("on", has);
+    $("gh-dot").classList.toggle("on", !!has);
+    const ghState = $("gh-state");
+    ghState.textContent = has ? "Connected" : "Not connected";
+    ghState.classList.toggle("ok", !!has);
+    $("gh-exp-text").textContent = has ? "Token stored on this PC" : "Connect from the Home screen";
     $("gh-disconnect").hidden = !has;
     $("gh-token-form").hidden = has;
     $("gh-picker").hidden = !has;
@@ -552,16 +554,75 @@ function latestStatusByProfile() {
 }
 const DOT_CLASS = { succeeded: "ok", failed: "bad", cancelled: "warn", interrupted: "warn", running: "run" };
 
+// Sidebar profile list (mockup v2): every profile, with a lit
+// dot when a live watch targets it. Clicking a row opens the
+// profile in the editor.
+let sideWatches = [];
+// sameRepoRef compares two repo references (URL or slug) the
+// way the wizard's Go side does: host, .git and case ignored.
+function sameRepoRef(a, b) {
+  const norm = (s) => String(s || "").trim().toLowerCase()
+    .replace(/^https?:\/\//, "").replace(/^git@github\.com:/, "github.com/")
+    .replace(/\.git$/, "").replace(/\/$/, "");
+  return norm(a) !== "" && norm(a) === norm(b);
+}
+function watchForProfile(p) {
+  return sideWatches.find((w) => w.enabled &&
+    ((w.mode === "bound" && w.profileId === p.id) ||
+     (p.repoUrl && w.repo && sameRepoRef(w.repo, p.repoUrl))));
+}
+function renderSidebarProfiles() {
+  const wrap = $("side-profiles");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  for (const p of profiles) {
+    const row = document.createElement("div");
+    row.className = "side-prof";
+    const lit = !!watchForProfile(p);
+    row.innerHTML = `<span class="st${lit ? "" : " idle"}"></span><span class="sp-name">${esc(p.name)}</span>`;
+    row.title = lit ? "Watched — builds on push" : "Not watched";
+    row.addEventListener("click", () => { goNav("profiles"); editProfile(p.id); });
+    wrap.appendChild(row);
+  }
+}
+async function loadSideWatches() {
+  try {
+    const data = await api("/api/watches");
+    sideWatches = data.watches || [];
+  } catch { /* sidebar dots are best-effort */ }
+  renderSidebarProfiles();
+  renderProjectCards();
+}
+
+const ROUTE_LABEL = { flutter: "Flutter", gradle: "Gradle", go: "Go", "flutter-win": "Flutter · Windows" };
+
+// shortRepo reduces a repo URL or slug to its repo name, the
+// way the mockup's cards name what they watch ("plezy-fork").
+function shortRepo(url) {
+  if (!url) return "—";
+  const m = String(url).match(/([^/:]+)\/([^/]+?)(?:\.git)?\/?$/);
+  return m ? m[2] : url;
+}
+
+// The newest history RECORD per profile (version + publish
+// state), for the project cards' "Last:" line.
+function latestRecordByProfile() {
+  const map = {};
+  for (const rec of historyRecords) {
+    if (rec.profileId && !(rec.profileId in map)) map[rec.profileId] = rec;
+  }
+  return map;
+}
+
 function renderProjectCards() {
   const wrap = $("project-cards");
   const card = $("your-projects");
   wrap.innerHTML = "";
   card.hidden = !profiles.length;
-  const dotMap = latestStatusByProfile();
+  const lastMap = latestRecordByProfile();
   for (const p of profiles) {
     const div = document.createElement("div");
     div.className = "project-card";
-    const src = p.sourceMode === "local" ? "Local folder" : (p.repoUrl || "");
     const openProfile = () => {
       wiz.source = { kind: "profile", profile: p };
       wiz.profileId = p.id;
@@ -571,23 +632,53 @@ function renderProjectCards() {
       refreshNext();
       goStep2();
     };
-    const main = document.createElement("button");
-    main.type = "button";
-    main.className = "project-main";
-    const lastStatus = dotMap[p.id];
-    const dotCls = DOT_CLASS[lastStatus] || "idle";
-    const dotTitle = lastStatus ? ` title="Last build: ${esc(lastStatus)}"` : ` title="No builds yet"`;
-    main.innerHTML = `<span class="pc-head"><span class="status-dot ${dotCls}"${dotTitle}></span><span class="pc-name">${esc(p.name)}</span></span><span class="pc-meta">${esc(src)}</span>`;
-    main.addEventListener("click", openProfile);
-    // One-click repeat build (v0.4.0): an explicit Build button
-    // on the card — same prefilled Step 2 the card click opens,
-    // but labelled as what it is.
+    const local = p.sourceMode === "local";
+    const tag = (ROUTE_LABEL[p.type] || p.type || "") + (local ? " · folder" : " · repo");
+    const w = watchForProfile(p);
+    let line1, line2;
+    if (local) {
+      line1 = "From " + (p.localFolder || "—");
+      line2 = "No repo — builds the folder as it stands.";
+    } else if (w) {
+      line1 = "Watching " + shortRepo(p.repoUrl) + (w.branch ? " · " + w.branch : "");
+      line2 = w.action === "build" ? "Builds and publishes on every push." : "Watches for new commits.";
+    } else {
+      line1 = shortRepo(p.repoUrl);
+      line2 = "Builds on demand.";
+    }
+    const last = lastMap[p.id];
+    let lastHTML = '<div class="last">No builds yet</div>';
+    if (last) {
+      const ver = last.versionName
+        ? "v" + last.versionName + (last.versionCode ? " (" + last.versionCode + ")" : "")
+        : (last.name || "");
+      const tail = last.published
+        ? ' · <span class="pub">Published</span>'
+        : last.status === "succeeded" ? " · built, not published" : " · " + esc(last.status || "");
+      lastHTML = `<div class="last">Last: ${esc(ver)}${tail}</div>`;
+    }
+    const head = document.createElement("div");
+    head.innerHTML = `<h3><span class="pc-name">${esc(p.name)}</span> <span class="tag">${esc(tag)}</span></h3><p>${esc(line1)}<br>${esc(line2)}</p>${lastHTML}`;
+    div.appendChild(head);
+    const actions = document.createElement("div");
+    actions.className = "pc-btns";
     const build = document.createElement("button");
     build.type = "button";
-    build.className = "project-build primary";
-    build.textContent = "Build ▸";
+    build.className = "primary pc-build";
+    build.textContent = "Build now";
     build.title = "Open " + p.name + " ready to build, with its saved setup";
     build.addEventListener("click", openProfile);
+    const second = document.createElement("button");
+    second.type = "button";
+    second.textContent = local ? "Open folder" : "History";
+    second.addEventListener("click", () => {
+      if (local) {
+        const dir = p.outputFolder || p.localFolder;
+        if (dir) apiPost("/api/open-folder", { path: dir }).catch((e) => alert(e.message));
+      } else {
+        goNav("history");
+      }
+    });
     const del = document.createElement("button");
     del.type = "button";
     del.className = "project-delete";
@@ -611,15 +702,9 @@ function renderProjectCards() {
         del.disabled = false;
       }
     });
-    // The buttons live on their own row under the text (v0.7.1):
-    // side-by-side in the card's flex row they starved the text
-    // column to a few pixels — the name clipped and the repo URL
-    // wrapped one character per line.
-    const actions = document.createElement("div");
-    actions.className = "project-actions";
     actions.appendChild(build);
+    actions.appendChild(second);
     actions.appendChild(del);
-    div.appendChild(main);
     div.appendChild(actions);
     wrap.appendChild(div);
   }
@@ -973,6 +1058,16 @@ $("start-build").addEventListener("click", async () => {
 });
 
 // ---------- Step 3: build progress + result ----------
+// fmtStepDur renders a step duration the mockup's way ("41 s").
+function fmtStepDur(ms) {
+  if (!ms || ms < 0) return "";
+  const s = Math.round(ms / 1000);
+  if (s < 60) return s + " s";
+  return Math.floor(s / 60) + "m " + String(s % 60).padStart(2, "0") + "s";
+}
+
+// renderSteps draws the build pane's step list (mockup v2):
+// round state dots, step name, duration right-aligned.
 function renderSteps(steps) {
   const ol = $("b-steps");
   ol.innerHTML = "";
@@ -982,9 +1077,10 @@ function renderSteps(steps) {
   }
   for (const s of steps) {
     const li = document.createElement("li");
-    if (s.status === "running") li.className = "running";
-    const time = s.status === "running" ? fmtDur(s.elapsedMs) : fmtDur(s.durationMs);
-    li.innerHTML = `<span>${esc(s.name)}</span><span class="st st-${esc(s.status)}">${esc(s.status)}${time ? " · " + time : ""}</span>`;
+    const cls = s.status === "ok" ? "done" : s.status === "running" ? "run" : s.status === "failed" ? "fail" : "";
+    const glyph = s.status === "ok" ? "✓" : s.status === "running" ? "›" : s.status === "failed" ? "✕" : "·";
+    const dur = s.status === "running" ? "running…" : fmtStepDur(s.durationMs);
+    li.innerHTML = `<span class="sdot ${cls}">${glyph}</span><span class="sname">${esc(s.name)}</span>${dur ? `<span class="dur">${esc(dur)}</span>` : ""}`;
     ol.appendChild(li);
   }
 }
@@ -1078,6 +1174,12 @@ async function pollBuildOnce() {
       renderBuildLogTail(lines);
     }
     renderSteps(snap.steps);
+    $("b-title").textContent = snap.profileName ? buildNameOf(snap) : "Build";
+    $("b-sub").textContent = snap.origin
+      ? (snap.origin === "manual" ? "Started here" : "From " + (ORIGIN_PHRASE[snap.origin] || snap.origin)) +
+        (snap.branch ? " · " + snap.branch : "") +
+        (snap.commitSha ? " · commit " + snap.commitSha.slice(0, 7) : "")
+      : "";
     const total = stepsTotal(snap.steps);
     $("b-total").textContent = total
       ? (snap.status === "running" ? "Total so far: " : "Total time: ") + fmtDur(total)
@@ -1177,8 +1279,11 @@ function renderBuildBar() {
     text.textContent = "Building " + buildNameOf(snap) +
       (step ? " — " + step.name : "") +
       (elapsed ? " · " + elapsed : "") +
-      " · via " + (ORIGIN_PHRASE[snap.origin] || "started here") +
+      (snap.origin && snap.origin !== "manual" ? " · from " + (ORIGIN_PHRASE[snap.origin] || snap.origin) : " · started here") +
       (queue.length ? " · +" + queue.length + " queued: " + queue.map((q) => q.profileName + (q.commit ? " (" + q.commit.slice(0, 7) + ")" : "")).join(", ") : "");
+    const bbSteps = snap.steps || [];
+    const bbDone = bbSteps.filter((x) => x.status === "ok" || x.status === "failed" || x.status === "skipped").length;
+    $("build-bar-fill").style.width = bbSteps.length ? Math.round((bbDone / bbSteps.length) * 100) + "%" : "42%";
   } else if (queue.length) {
     text.textContent = queue.length + " build" + (queue.length > 1 ? "s" : "") +
       " queued: " + queue.map((q) => q.profileName).join(", ");
@@ -2138,6 +2243,13 @@ async function loadSetupChecklist() {
         ${c.fix ? `<div class="check-fix">${esc(c.fix)}</div>` : ""}</div>`;
       wrap.appendChild(row);
     }
+    const SHORT_TOOL = { flutter: "Flutter", java: "JDK", gradle: "Gradle", git: "Git", sdk: "Android SDK", android: "Android SDK", go: "Go", winflutter: "Flutter (Windows)", vctools: "VS Build Tools" };
+    const parts = (report.checks || []).map((c) => {
+      const ver = (c.detail || "").match(/\d+\.\d+(?:\.\d+)?/) || (c.detail || "").match(/\b\d+\b/);
+      return (SHORT_TOOL[c.id] || c.label) + (ver ? " " + ver[0] : "") + (c.status === "fail" ? " ✗" : " ✓");
+    });
+    const sub = $("toolchain-sub");
+    if (sub && parts.length) sub.textContent = "Toolchain checked just now — " + parts.join(" · ");
     const gh = document.createElement("div");
     gh.className = "check-row";
     gh.innerHTML = token.present
@@ -2379,6 +2491,8 @@ async function loadUpdateStatus(force) {
 }
 
 function renderUpdateStatus(info) {
+  const vchip = $("app-version-chip");
+  if (vchip && info.current) { vchip.textContent = info.current; vchip.hidden = false; }
   const status = $("upd-status");
   const apply = $("upd-apply");
   const banner = $("update-banner");
@@ -3492,6 +3606,7 @@ document.querySelectorAll("[data-openpath]").forEach((btn) => {
   loadUpdateStatus(false);
   refreshNotifyButton();
   loadWatches(); // nav badge for parked watch entries
+  loadSideWatches(); // sidebar profile dots + card watch lines
   await loadHistory();
   loadCaches();
   loadSources();

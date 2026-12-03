@@ -30,23 +30,27 @@ func TestProjectCardLayoutV071(t *testing.T) {
 		t.Fatal(err)
 	}
 	js, css := string(jsBytes), string(cssBytes)
-	if !strings.Contains(js, `"project-actions"`) {
-		t.Error("renderProjectCards must wrap Build/Delete in a .project-actions row")
+	// v1.0.3 renamed the row to .pc-btns (mockup v2 cards); the
+	// invariant is unchanged: buttons on their own row, appended
+	// as a separate block under the card's text.
+	if !strings.Contains(js, `"pc-btns"`) {
+		t.Error("renderProjectCards must wrap the card buttons in a .pc-btns row")
 	}
-	actionsAt := strings.Index(js, `"project-actions"`)
+	actionsAt := strings.Index(js, `"pc-btns"`)
 	appendAt := strings.Index(js[actionsAt:], "appendChild(actions)")
 	if appendAt < 0 {
 		t.Error("the card must append the actions row as its own block")
 	}
-	if !strings.Contains(css, ".project-actions {") {
-		t.Error("style.css must lay out .project-actions")
+	if !strings.Contains(css, ".pc-btns {") {
+		t.Error("style.css must lay out .pc-btns")
 	}
-	// The card itself is a column now: text block full width,
-	// actions beneath — never a shared row again.
-	cardRule := css[strings.Index(css, ".project-card {"):]
+	// The card is a plain block now (v1.0.3): the text block
+	// takes the full width and the button row sits beneath it —
+	// the shared-row starvation is structurally impossible.
+	cardRule := css[strings.LastIndex(css, ".project-card {"):]
 	cardRule = cardRule[:strings.Index(cardRule, "}")]
-	if !strings.Contains(cardRule, "flex-direction: column") {
-		t.Error(".project-card must be flex-direction: column, got: " + cardRule)
+	if !strings.Contains(cardRule, "display: block") {
+		t.Error(".project-card must be display: block, got: " + cardRule)
 	}
 	if !strings.Contains(css, ".pc-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }") {
 		t.Error(".pc-name must ellipsize instead of clipping mid-word")

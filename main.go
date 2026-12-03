@@ -3,8 +3,8 @@ package main
 // AI EDITOR STAMP
 // AI: Igor
 // Date: 2026-12-03
-// Build/Version: 1.0.2
-// Change: The mockup v2 design actually implemented (v1.0.0's appended token layer left the app looking identical — the owner's verdict): source builds front and centre (hero drop zone above Your projects, Open a folder / Open a .zip), lit status dots on project cards from each project's latest build, raised gradient cards/bars with real shadows, History rows name each build's source. Plus the stale-update fix: a persisted update verdict from an older binary can no longer offer a downgrade (1.0.1's banner offered 0.9.43), and a version change forces a fresh check. Carries v1.0.1 whole.
+// Build/Version: 1.0.3
+// Change: The mockup v2 design transcribed from the mockup's own recovered HTML (mockup/mockup-v2.html), element by element — v1.0.0 and v1.0.2 both shipped paraphrases of it and the owner rejected both. New: top bar with version chip; sidebar Profiles list with lit watch dots and the GitHub Connected block; Home headed "Ready to build" with the toolchain sentence, the source bar (dashed drop zone beside captioned Open a folder / Open a source .zip buttons), and tag-pill project cards (Watching line, Last line, Build now); Build pane headed by the build's name with the dotted step list; History as rows in one panel; the build bar moved to the bottom of the window with the gold-to-green progress track; the whole palette/depth register set to the mockup's quiet GitHub-dark values. Carries v1.0.2 whole.
 // Next AI: update this stamp whenever you change the app — replace the values, never stack a second stamp.
 
 // APK Builder — a Windows desktop program that builds signed Android
@@ -36,7 +36,7 @@ import (
 )
 
 // AppVersion is the user-visible version, matched by versioninfo.json.
-const AppVersion = "1.0.2"
+const AppVersion = "1.0.3"
 
 //go:embed ui
 var uiFS embed.FS

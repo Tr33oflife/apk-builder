@@ -8,13 +8,13 @@
     "FileVersion": {
       "Major": 1,
       "Minor": 0,
-      "Patch": 2,
+      "Patch": 3,
       "Build": 0
     },
     "ProductVersion": {
       "Major": 1,
       "Minor": 0,
-      "Patch": 2,
+      "Patch": 3,
       "Build": 0
     }
   },
@@ -22,11 +22,11 @@
   "ManifestPath": "",
   "StringFileInfo": {
     "FileDescription": "APK Builder - local signed Android APK builds",
-    "FileVersion": "1.0.2",
+    "FileVersion": "1.0.3",
     "LegalCopyright": "",
     "OriginalFilename": "ApkBuilder.exe",
     "ProductName": "APK Builder",
-    "ProductVersion": "1.0.2"
+    "ProductVersion": "1.0.3"
   },
   "VarFileInfo": {
     "Translation": {

@@ -9,16 +9,16 @@
 </head>
 <body>
 <div class="shell">
+<header class="topbar">
+  <img src="icon-256.png" alt="" class="brand-icon">
+  <span class="logo">APK Builder</span>
+  <span id="app-version-chip" class="vchip" hidden></span>
+  <span class="topbar-note">Local builds, on this PC</span>
+</header>
+<div class="shell-row">
 <aside class="sidebar">
-  <div class="brand">
-    <img src="icon-256.png" alt="" class="brand-icon">
-    <div>
-      <h1>APK Builder</h1>
-      <p>Local builds, on this PC</p>
-    </div>
-  </div>
   <nav class="side-nav">
-    <button type="button" class="nav-item active" data-nav="build"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m11.414 10l-7.383 7.418a2.09 2.09 0 0 0 0 2.967a2.11 2.11 0 0 0 2.976 0L14.414 13m3.707 2.293l2.586-2.586a1 1 0 0 0 0-1.414l-7.586-7.586a1 1 0 0 0-1.414 0L9.121 6.293a1 1 0 0 0 0 1.414l7.586 7.586a1 1 0 0 0 1.414 0"/></svg>Build</button>
+    <button type="button" class="nav-item active" data-nav="build"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Home</button>
     <button type="button" class="nav-item" data-nav="history"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 8v4l2 2"/><path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"/></g></svg>History</button>
     <button type="button" class="nav-item" data-nav="profiles"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2"/></svg>Profiles</button>
     <button type="button" class="nav-item" data-nav="watches"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0-4 0"/><path d="M21 12q-3.6 6-9 6t-9-6q3.6-6 9-6t9 6"/></g></svg>Watches <span id="nav-watch-badge" class="nav-badge" hidden></span></button>
@@ -26,20 +26,18 @@
     <button type="button" class="nav-item" data-nav="cleanup"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16m-10 4v6m4-6v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>Clean up</button>
     <button type="button" class="nav-item" data-nav="settings"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37c1 .608 2.296.07 2.572-1.065"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0-6 0"/></g></svg>Settings</button>
   </nav>
+  <h4 class="side-h">Profiles</h4>
+  <div id="side-profiles" class="side-profiles"></div>
   <div class="side-foot">
+    <div class="gh-block">
+      <div class="gh-line"><span id="gh-dot" class="gh-dot"></span> GitHub <span id="gh-state" class="gh-state">checking…</span></div>
+      <div class="gh-exp"><span id="gh-exp-text">Token stored on this PC</span> · <button type="button" id="gh-disconnect" class="gh-link" hidden>Disconnect</button></div>
+    </div>
     <button type="button" id="quit-app" class="quit-btn">Quit APK Builder</button>
-    <div id="token-chip" class="token-chip">GitHub token: checking…</div>
-    <button type="button" id="gh-disconnect" class="quit-btn" hidden>Disconnect GitHub</button>
     <p class="side-note">Keystores and passwords never leave this PC.</p>
   </div>
 </aside>
 <main>
-<button type="button" id="build-bar" hidden>
-  <span class="build-bar-dot"></span>
-  <span id="build-bar-text"></span>
-  <span id="build-bar-parked" class="build-bar-parked" hidden></span>
-  <span class="build-bar-hint">View</span>
-</button>
 <div id="status-banner" hidden><span id="status-banner-text"></span><button type="button" id="status-banner-x" aria-label="Dismiss">✕</button></div>
 <div id="update-banner" class="update-banner" hidden>
   <span id="update-banner-text"></span>
@@ -54,6 +52,8 @@
 
   <!-- ============ STEP 1 · SOURCE ============ -->
   <section id="screen-1" class="screen active">
+    <h2 class="page-title">Ready to build</h2>
+    <p id="toolchain-sub" class="sub">Toolchain not checked yet.</p>
     <div id="inbox-card" class="card" hidden>
       <h2>Waiting on you</h2>
       <div id="inbox-list"></div>
@@ -68,20 +68,27 @@
       </div>
     </div>
 
-    <div class="grid-two source-grid">
-      <div class="card">
-        <h2>Drop a project</h2>
-        <div id="drop-source" class="dropzone hero">
-          <div class="dz-title">Drop the project source here</div>
-          <div class="dz-sub">A folder, or a .zip of one. Generated folders (build, .git, .dart_tool) are skipped.</div>
-          <div class="button-row dz-buttons">
-            <button type="button" id="pick-zip">Open a .zip…</button>
-            <button type="button" id="pick-folder">Open a folder…</button>
-          </div>
-          <div id="drop-source-status" class="dz-status"></div>
-        </div>
-        <input type="file" id="source-zip-input" accept=".zip" hidden>
-        <input type="file" id="source-folder-input" webkitdirectory hidden>
+    <div class="srcbar">
+      <div id="drop-source" class="dropzone maindrop">
+        <div class="dz-title">Build from source files</div>
+        <div class="dz-sub">Drop a project folder or a source .zip here — Flutter, Gradle or Go. It detects the project, reads its version, builds and signs it. No repo needed.</div>
+        <div id="drop-source-status" class="dz-status"></div>
+      </div>
+      <div class="srcbtns">
+        <button type="button" id="pick-folder">Open a folder…<small>Build a project already on this PC</small></button>
+        <button type="button" id="pick-zip">Open a source .zip…<small>Unpacks, detects, builds</small></button>
+      </div>
+    </div>
+    <input type="file" id="source-zip-input" accept=".zip" hidden>
+    <input type="file" id="source-folder-input" webkitdirectory hidden>
+
+    <div id="your-projects" hidden>
+      <div id="project-cards" class="project-cards"></div>
+    </div>
+
+
+    <div class="card">
+      <h2>Signing keys for a dropped source</h2>
         <div class="drop-row">
           <div id="drop-keystore" class="dropzone small">
             <div class="dz-title">Keystore <span class="qhelp" title="The file that holds your app's signing key — its digital signature. Every update of an app must be signed with the same keystore, or phones will refuse it as a different app. Keep it safe and backed up.">?</span></div>
@@ -144,12 +151,6 @@
           <label>Branch <input id="m-branch" placeholder="main"></label>
         </details>
       </div>
-    </div>
-
-    <div id="your-projects" class="card" hidden>
-      <h2>Your projects</h2>
-      <div id="project-cards" class="project-cards"></div>
-    </div>
 
     <div class="card strip">
       <div class="row-between">
@@ -174,7 +175,9 @@
 
   <!-- ============ HISTORY ============ -->
   <section id="screen-history" class="screen">
-    <div class="card">
+    <h2 class="page-title">History</h2>
+    <p class="sub">Every build, what it made, and where it went — repo and source builds alike.</p>
+    <div class="card hist-panel">
       <div class="row-between">
         <h2>Recent builds</h2>
         <button id="h-refresh" type="button">Refresh</button>
@@ -591,9 +594,10 @@
 
   <!-- ============ STEP 3 · BUILD ============ -->
   <section id="screen-3" class="screen">
+    <h2 id="b-title" class="page-title">Build</h2>
+    <p id="b-sub" class="sub"></p>
     <div class="grid-two">
-      <div class="card">
-        <h2>Progress</h2>
+      <div>
         <p id="b-total" class="hint"></p>
         <ol id="b-steps" class="steps"><li class="muted">No build yet.</li></ol>
         <div class="button-row">
@@ -650,6 +654,16 @@
     </div>
   </section>
 </main>
+</div>
+<button type="button" id="build-bar" hidden>
+  <span class="bb-line">
+    <span class="build-bar-dot"></span>
+    <span id="build-bar-text"></span>
+    <span id="build-bar-parked" class="build-bar-parked" hidden></span>
+    <span class="build-bar-hint">View</span>
+  </span>
+  <span class="bb-track"><span id="build-bar-fill"></span></span>
+</button>
 <div id="toasts" aria-live="polite"></div>
 </div>
 
