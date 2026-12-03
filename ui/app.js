@@ -538,11 +538,26 @@ function refreshNext() {
   }
 }
 
+// The newest build status per profile, for the project
+// cards' lit status dots (v1.0.2, mockup v2). historyRecords
+// is kept by loadHistory; records arrive newest first, so the
+// first sighting of a profile is its latest build.
+let historyRecords = [];
+function latestStatusByProfile() {
+  const map = {};
+  for (const rec of historyRecords) {
+    if (rec.profileId && !(rec.profileId in map)) map[rec.profileId] = rec.status;
+  }
+  return map;
+}
+const DOT_CLASS = { succeeded: "ok", failed: "bad", cancelled: "warn", interrupted: "warn", running: "run" };
+
 function renderProjectCards() {
   const wrap = $("project-cards");
   const card = $("your-projects");
   wrap.innerHTML = "";
   card.hidden = !profiles.length;
+  const dotMap = latestStatusByProfile();
   for (const p of profiles) {
     const div = document.createElement("div");
     div.className = "project-card";
@@ -559,7 +574,10 @@ function renderProjectCards() {
     const main = document.createElement("button");
     main.type = "button";
     main.className = "project-main";
-    main.innerHTML = `<span class="pc-name">${esc(p.name)}</span><span class="pc-meta">${esc(src)}</span>`;
+    const lastStatus = dotMap[p.id];
+    const dotCls = DOT_CLASS[lastStatus] || "idle";
+    const dotTitle = lastStatus ? ` title="Last build: ${esc(lastStatus)}"` : ` title="No builds yet"`;
+    main.innerHTML = `<span class="pc-head"><span class="status-dot ${dotCls}"${dotTitle}></span><span class="pc-name">${esc(p.name)}</span></span><span class="pc-meta">${esc(src)}</span>`;
     main.addEventListener("click", openProfile);
     // One-click repeat build (v0.4.0): an explicit Build button
     // on the card — same prefilled Step 2 the card click opens,
@@ -1107,7 +1125,7 @@ function stopBuildPolling() {
 // and drives the now-building bar and the toasts; the Build
 // room's own poll remains the detailed live view, and the
 // bar's click adopts the running build into it.
-const ORIGIN_PHRASE = { manual: "started here", watch: "git watch", folder: "folder drop", queue: "remote queue" };
+const ORIGIN_PHRASE = { manual: "started here", watch: "git watch", folder: "folder drop", queue: "remote queue", demo: "the demo" };
 let gwRunId = "", gwStatus = "", gwParked = -1, gwSnap = null;
 
 function toast(title, body, kind) {
@@ -2419,6 +2437,7 @@ let watchState = { watches: [], ledger: [] };
 async function loadWatches() {
   loadQueueStatus();
   loadFolderWatches();
+  loadWizardRepos();
   try {
     watchState = await api("/api/watches");
   } catch { return; }
@@ -2572,6 +2591,54 @@ $("w-form").addEventListener("submit", async (e) => {
     }
     await loadWatches();
   } catch (err) { $("w-form-msg").textContent = err.message; }
+});
+// New watched project wizard (v1.0.1): one form creates the
+// profile and its bound build watch together. The repo picker
+// reuses the signed-in account's repository list; when GitHub
+// is unreachable or not connected it simply stays empty and
+// the typed field carries the form.
+let wizardReposLoaded = false;
+let wizardProfileId = "";
+async function loadWizardRepos() {
+  if (wizardReposLoaded) return;
+  try {
+    const data = await api("/api/github/repos");
+    const repos = data.repos || [];
+    $("wz-repos").innerHTML = `<option value="">Your repositories…</option>` + repos.map((r) => `<option value="${esc(r.fullName)}" data-branch="${esc(r.defaultBranch || "main")}">${esc(r.fullName)}${r.private ? " (private)" : ""}</option>`).join("");
+    wizardReposLoaded = true;
+  } catch { /* not signed in — the typed repo field still works */ }
+}
+$("wz-repos").addEventListener("change", () => {
+  const sel = $("wz-repos");
+  if (!sel.value) return;
+  $("wz-repo").value = sel.value;
+  if (!$("wz-name").value.trim()) $("wz-name").value = sel.value.split("/").pop();
+  const opt = sel.options[sel.selectedIndex];
+  if (opt && opt.dataset.branch) $("wz-branch").value = opt.dataset.branch;
+});
+$("wz-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("wz-submit").disabled = true;
+  const body = {
+    repo: $("wz-repo").value.trim(),
+    name: $("wz-name").value.trim(),
+    branch: $("wz-branch").value.trim(),
+    route: $("wz-route").value,
+  };
+  try {
+    const res = await apiPost("/api/watches/new-project", body);
+    wizardProfileId = res.profile.id;
+    $("wz-open-profile").hidden = false;
+    $("wz-msg").textContent = (res.created ? `Profile "${res.profile.name}" created` : `Using the existing profile "${res.profile.name}"`) + ` — now watching ${res.watch.repo} (${res.watch.branch}). Its first poll records a baseline; pushes after that build. Add the keystore, publish target and delivery on the profile.`;
+    await loadProfiles();
+    await loadWatches();
+  } catch (err) { $("wz-msg").textContent = err.message; }
+  $("wz-submit").disabled = false;
+});
+$("wz-open-profile").addEventListener("click", () => {
+  if (!wizardProfileId) return;
+  goNav("profiles");
+  editProfile(wizardProfileId);
 });
 $("w-poll").addEventListener("click", async () => {
   await apiPost("/api/watches/poll", {});
@@ -2886,6 +2953,8 @@ async function loadHistory() {
   const wrap = $("hist-list");
   try {
     const records = await api("/api/history");
+    historyRecords = records;
+    renderProjectCards();
     const key = JSON.stringify(records);
     // Unchanged records: skip the rebuild (the History room
     // refreshes every 2s while open — rebuilding under the
@@ -2906,6 +2975,9 @@ async function loadHistory() {
       let html = `<div class="hist-head"><span class="hname">${esc(rec.profileName)}</span>
         <span class="pill ${esc(rec.status)}">${esc(rec.status)}</span>
         <span class="hist-meta">${esc(rec.branch || "local")} · v${esc(rec.versionName || "?")} · ${esc(when)}${rec.durationMs ? " · took " + fmtDur(rec.durationMs) : ""}</span></div>`;
+      const prof = profiles.find((x) => x.id === rec.profileId);
+      const srcLabel = prof ? (prof.sourceMode === "local" ? "Local folder" : (prof.repoUrl || "").replace(/^https?:\/\//, "").replace(/\.git$/, "")) : "";
+      html += `<div class="hist-source">Source: ${esc(srcLabel || "—")} · via ${esc(ORIGIN_PHRASE[rec.origin] || "started here")}</div>`;
       if (rec.error) html += `<div class="check-fix">Failed at ${esc(rec.failedStep || "?")}: ${esc(rec.error)}</div>`;
   html += explainFailureHTML(rec);
   if (rec.failureSummary) html += `<pre class="fail-summary">${esc(rec.failureSummary)}</pre>`;

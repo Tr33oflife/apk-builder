@@ -68,20 +68,15 @@
       </div>
     </div>
 
-    <div id="your-projects" class="card" hidden>
-      <h2>Your projects</h2>
-      <div id="project-cards" class="project-cards"></div>
-    </div>
-
-    <div class="grid-two">
+    <div class="grid-two source-grid">
       <div class="card">
         <h2>Drop a project</h2>
-        <div id="drop-source" class="dropzone">
+        <div id="drop-source" class="dropzone hero">
           <div class="dz-title">Drop the project source here</div>
           <div class="dz-sub">A folder, or a .zip of one. Generated folders (build, .git, .dart_tool) are skipped.</div>
           <div class="button-row dz-buttons">
-            <button type="button" id="pick-zip">Choose a .zip…</button>
-            <button type="button" id="pick-folder">Choose a folder…</button>
+            <button type="button" id="pick-zip">Open a .zip…</button>
+            <button type="button" id="pick-folder">Open a folder…</button>
           </div>
           <div id="drop-source-status" class="dz-status"></div>
         </div>
@@ -149,6 +144,11 @@
           <label>Branch <input id="m-branch" placeholder="main"></label>
         </details>
       </div>
+    </div>
+
+    <div id="your-projects" class="card" hidden>
+      <h2>Your projects</h2>
+      <div id="project-cards" class="project-cards"></div>
     </div>
 
     <div class="card strip">
@@ -297,6 +297,24 @@
       <div id="folder-watches"><p class="hint">…</p></div>
       <h4>Recent landings</h4>
       <div id="folder-landings"><p class="hint">…</p></div>
+    </div>
+    <div class="card">
+      <h2>New watched project</h2>
+      <p class="hint">Start watching a GitHub repo and building it with one form: this creates the project profile and the watch together — no need to build the profile first. The first poll only records the current head as a baseline; pushes after that are build requests. The keystore, publish target and delivery folder live on the profile — open it after and fill them in.</p>
+      <form id="wz-form">
+        <label>Repository (owner/repo or git URL) <input id="wz-repo" placeholder="owner/repo"></label>
+        <label>…or pick one of yours <select id="wz-repos"><option value="">Your repositories…</option></select></label>
+        <label>Project name <input id="wz-name" placeholder="From the repository name"></label>
+        <label>Branch <input id="wz-branch" value="main"></label>
+        <label>Build route
+          <select id="wz-route">
+            <option value="gradle">Gradle → Android APK</option>
+            <option value="flutter">Flutter → Android APK</option>
+            <option value="go">Go → Windows program</option>
+          </select>
+        </label>
+        <div class="button-row"><button type="submit" class="primary" id="wz-submit">Create project &amp; watch</button><button type="button" id="wz-open-profile" hidden>Open the profile to finish setup</button><span id="wz-msg" class="message"></span></div>
+      </form>
     </div>
     <div class="card">
       <h2>Add a watch</h2>

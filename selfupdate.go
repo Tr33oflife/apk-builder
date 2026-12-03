@@ -88,6 +88,19 @@ func (s *Server) loadUpdateInfo() updateInfo {
 	var stored updateInfo
 	if json.Unmarshal(b, &stored) == nil && stored.State != "" {
 		stored.Current = AppVersion
+		// A verdict recorded by an older binary can outlive
+		// the upgrade it was waiting for (v1.0.2): the record
+		// said "0.9.43 is available", the owner installed
+		// 1.0.1, and the banner offered the downgrade —
+		// because the persisted state is trusted verbatim
+		// and only Current is refreshed. A stored "available"
+		// that is not actually newer than the running build
+		// is not an update; clamp it wherever it is read.
+		if stored.State == UpdateStateAvailable && stored.Latest != "" &&
+			compareVersions(stored.Latest, AppVersion) <= 0 {
+			stored.State = UpdateStateUpToDate
+			stored.Detail = "You run the latest version (" + AppVersion + ")."
+		}
 		return stored
 	}
 	return info
@@ -193,10 +206,25 @@ func (s *Server) checkForUpdate() updateInfo {
 }
 
 // maybeCheckForUpdate runs the startup check when the last one
-// is older than 24h (Download Hub's throttle semantics).
+// is older than 24h (Download Hub's throttle semantics) — or
+// when the persisted record was written by a different version
+// of the app, since its verdict belongs to that binary's world
+// (v1.0.2; the clamp in loadUpdateInfo covers the display, this
+// covers the refresh).
 func (s *Server) maybeCheckForUpdate() {
 	info := s.loadUpdateInfo()
-	if info.CheckedAt.IsZero() || time.Since(info.CheckedAt) > 24*time.Hour {
+	stale := info.CheckedAt.IsZero() || time.Since(info.CheckedAt) > 24*time.Hour
+	if !stale {
+		if b, err := os.ReadFile(s.updateCheckPath()); err == nil {
+			var raw struct {
+				Current string `json:"current"`
+			}
+			if json.Unmarshal(b, &raw) == nil && raw.Current != "" && raw.Current != AppVersion {
+				stale = true
+			}
+		}
+	}
+	if stale {
 		s.checkForUpdate()
 	}
 }

@@ -3,8 +3,8 @@ package main
 // AI EDITOR STAMP
 // AI: Igor
 // Date: 2026-12-03
-// Build/Version: 1.0.1
-// Change: New watched project wizard on the Watches screen: one form (repo typed or picked from the signed-in GitHub account, name, branch, route) creates the profile via the queue recipe machinery and the bound build watch together — no seeded build and no two-form path needed to start watching a new repo. Carries v1.0.0 whole.
+// Build/Version: 1.0.2
+// Change: The mockup v2 design actually implemented (v1.0.0's appended token layer left the app looking identical — the owner's verdict): source builds front and centre (hero drop zone above Your projects, Open a folder / Open a .zip), lit status dots on project cards from each project's latest build, raised gradient cards/bars with real shadows, History rows name each build's source. Plus the stale-update fix: a persisted update verdict from an older binary can no longer offer a downgrade (1.0.1's banner offered 0.9.43), and a version change forces a fresh check. Carries v1.0.1 whole.
 // Next AI: update this stamp whenever you change the app — replace the values, never stack a second stamp.
 
 // APK Builder — a Windows desktop program that builds signed Android
@@ -36,7 +36,7 @@ import (
 )
 
 // AppVersion is the user-visible version, matched by versioninfo.json.
-const AppVersion = "1.0.1"
+const AppVersion = "1.0.2"
 
 //go:embed ui
 var uiFS embed.FS
